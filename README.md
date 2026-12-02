@@ -37,9 +37,9 @@ The model is only called on ambiguous requests, so its latency (~500 ms) applies
 | Base model         | `NousResearch/Llama-2-7b-chat-hf` |
 | Method             | QLoRA: 4-bit NF4 quantization (double quant), LoRA r=8, alpha=16, dropout 0.05 on `q_proj` and `v_proj` |
 | Trainable params   | 4.2M (0.06% of the model) |
-| Dataset            | 231,716 labelled HTTP requests in total, 62% normal traffic (182,767 training examples) |
-| Training           | 1 epoch, 14,193 steps, lr 2e-4, batch 2 × 4 gradient accumulation, `paged_adamw_8bit`, max length 512 |
-| Final train loss   | ~0.33 |
+| Dataset            | 231,716 labelled HTTP requests in total, 62% normal traffic |
+| Training           | 1 epoch, 14,193 steps, per-device batch size 4, lr warmed up to 2e-4 then decayed to 0, `paged_adamw_8bit`, max length 512 |
+| Final train loss   | ~0.34 (log in `model/trainer_state.json`) |
 | Output             | LoRA adapter only (~16 MB) |
 
 The dataset deliberately keeps more normal traffic than attacks, because most real traffic is legitimate and the goal is to avoid blocking it.
@@ -49,8 +49,8 @@ Training ran on free cloud GPUs (Kaggle / Colab), resuming from checkpoints acro
 ## Repository
 
 ```
-model/                  LoRA adapter + tokenizer (load on top of the base model)
-notebook/projet-pfa.ipynb  training notebook (Kaggle)
+model/                            LoRA adapter, tokenizer and training log
+notebook/llama2_waf_qlora.ipynb   training notebook: data, QLoRA setup, training, curve, inference
 ```
 
 ## Usage
